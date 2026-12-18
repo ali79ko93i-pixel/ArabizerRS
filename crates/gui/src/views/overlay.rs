@@ -84,6 +84,8 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
                     ui.label(RichText::new(ar("إعدادات التراكب")).size(16.0).strong());
                     ui.add_space(10.0);
 
+                    let ocr_path = state.overlay_ocr_path.trim().to_owned();
+                    let mt_path = state.overlay_mt_path.trim().to_owned();
                     let cfg = &mut state.settings.overlay;
 
                     Grid::new("overlay_config_grid")
@@ -214,8 +216,8 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
                         .min_size(egui::vec2(170.0, 32.0));
 
                         if ui.add(save_btn).clicked() {
-                            cfg.ocr_model_path = PathBuf::from(state.overlay_ocr_path.trim());
-                            cfg.mt_model_path = PathBuf::from(state.overlay_mt_path.trim());
+                            cfg.ocr_model_path = PathBuf::from(ocr_path.as_str());
+                            cfg.mt_model_path = PathBuf::from(mt_path.as_str());
                             match state.settings.save() {
                                 Ok(()) => {
                                     let _ = tx.send(WorkerTask::UpdateSettings(state.settings.clone()));
