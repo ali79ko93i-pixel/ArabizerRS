@@ -7,10 +7,11 @@ members = [
     "crates/providers",
     "crates/overlay",
     "crates/app",
+    "crates/gui",
 ]
 
 [workspace.package]
-version = "1.0.0"
+version = "2.0.0"
 edition = "2021"
 
 [workspace.dependencies]
@@ -25,3 +26,5 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "rus
 tokio = { version = "1.40", features = ["rt-multi-thread", "macros", "time"] }
 clap = { version = "4.5", features = ["derive"] }
 regex = "1.11"
+eframe = "0.29"
+winres = "0.1"
