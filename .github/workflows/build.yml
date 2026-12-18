@@ -19,12 +19,12 @@ jobs:
       - name: Cache Cargo registry and build artifacts
         uses: Swatinem/rust-cache@v2
 
-      - name: Build release binary
-        run: cargo build --release
+      - name: Build release GUI app
+        run: cargo build --release -p arabizer-gui
 
-      - name: Upload arabizer-app.exe
+      - name: Upload ArabizerRS.exe
         uses: actions/upload-artifact@v4
         with:
-          name: ArabizerRS-windows-x64
-          path: target/release/arabizer-app.exe
+          name: ArabizerRS-v2.0-windows-x64
+          path: target/release/ArabizerRS.exe
           if-no-files-found: error
