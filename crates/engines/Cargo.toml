@@ -1,0 +1,13 @@
+[package]
+name = "arabizer-engines"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+arabizer-core = { path = "../core" }
+anyhow.workspace = true
+walkdir.workspace = true
+sha2.workspace = true
+hex.workspace = true
+regex.workspace = true
+serde_json.workspace = true

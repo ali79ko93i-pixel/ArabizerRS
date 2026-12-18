@@ -1,0 +1,13 @@
+[package]
+name = "arabizer-providers"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+arabizer-core = { path = "../core" }
+anyhow.workspace = true
+hex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true

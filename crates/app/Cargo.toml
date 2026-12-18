@@ -1,0 +1,15 @@
+[package]
+name = "arabizer-app"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+arabizer-core = { path = "../core" }
+arabizer-db = { path = "../db" }
+arabizer-engines = { path = "../engines" }
+arabizer-providers = { path = "../providers" }
+arabizer-overlay = { path = "../overlay" }
+anyhow.workspace = true
+clap.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
