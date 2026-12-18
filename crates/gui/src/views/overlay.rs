@@ -2,7 +2,10 @@ use std::path::PathBuf;
 use std::sync::mpsc::Sender;
 
 use arabizer_overlay::{CaptureRegion, Hotkey};
-use eframe::egui::{self, Color32, ComboBox, DragValue, Frame, Grid, Margin, RichText, Rounding, ScrollArea, Slider, Stroke, TextEdit};
+use eframe::egui::{
+    self, Color32, ComboBox, DragValue, Frame, Grid, Margin, RichText, Rounding, ScrollArea,
+    Slider, Stroke, TextEdit,
+};
 
 use crate::state::{AppState, WorkerTask};
 use crate::theme::{ar, ACCENT, BG_CARD, SUCCESS, TEXT_MUTED};
@@ -41,13 +44,18 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
     let border_color = ui.visuals().widgets.noninteractive.bg_stroke.color;
     let save_feedback_id = egui::Id::new("overlay_config_saved_at");
     let now = ui.input(|i| i.time);
+    let mut should_save = false;
 
     ScrollArea::vertical()
         .id_salt("overlay_view_scroll")
         .auto_shrink([false, false])
         .show(ui, |ui| {
             ui.add_space(4.0);
-            ui.heading(RichText::new(ar("إعدادات التراكب الفوري (Overlay)")).size(20.0).strong());
+            ui.heading(
+                RichText::new(ar("إعدادات التراكب الفوري (Overlay)"))
+                    .size(20.0)
+                    .strong(),
+            );
             ui.label(
                 RichText::new(ar(
                     "إعداد مسارات نماذج OCR والترجمة المحلية والاختصارات لتراكب الشاشة.",
@@ -84,8 +92,6 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
                     ui.label(RichText::new(ar("إعدادات التراكب")).size(16.0).strong());
                     ui.add_space(10.0);
 
-                    let ocr_path = state.overlay_ocr_path.trim().to_owned();
-                    let mt_path = state.overlay_mt_path.trim().to_owned();
                     let cfg = &mut state.settings.overlay;
 
                     Grid::new("overlay_config_grid")
@@ -216,18 +222,7 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
                         .min_size(egui::vec2(170.0, 32.0));
 
                         if ui.add(save_btn).clicked() {
-                            cfg.ocr_model_path = PathBuf::from(ocr_path.as_str());
-                            cfg.mt_model_path = PathBuf::from(mt_path.as_str());
-                            match state.settings.save() {
-                                Ok(()) => {
-                                    let _ = tx.send(WorkerTask::UpdateSettings(state.settings.clone()));
-                                    ui.data_mut(|d| d.insert_temp(save_feedback_id, now));
-                                    state.last_notice = Some(ar("تم حفظ إعدادات التراكب."));
-                                }
-                                Err(err) => {
-                                    state.last_error = Some(format!("Failed to save overlay config: {err}"));
-                                }
-                            }
+                            should_save = true;
                         }
 
                         if let Some(saved_at) = ui.data(|d| d.get_temp::<f64>(save_feedback_id)) {
@@ -238,4 +233,19 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
                     });
                 });
         });
+
+    if should_save {
+        state.settings.overlay.ocr_model_path = PathBuf::from(state.overlay_ocr_path.trim());
+        state.settings.overlay.mt_model_path = PathBuf::from(state.overlay_mt_path.trim());
+        match state.settings.save() {
+            Ok(()) => {
+                let _ = tx.send(WorkerTask::UpdateSettings(state.settings.clone()));
+                ui.data_mut(|d| d.insert_temp(save_feedback_id, now));
+                state.last_notice = Some(ar("تم حفظ إعدادات التراكب."));
+            }
+            Err(err) => {
+                state.last_error = Some(format!("Failed to save overlay config: {err}"));
+            }
+        }
+    }
 }
