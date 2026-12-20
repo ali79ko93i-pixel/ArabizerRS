@@ -79,7 +79,7 @@ fn render_storage_settings_card(
                 match state.settings.save() {
                     Ok(()) => {
                         let _ = tx.send(WorkerTask::UpdateSettings(state.settings.clone()));
-                        state.last_notice = Some(ar("تم حفظ المسارات بنجاح."));
+                        state.last_notice = Some("تم حفظ المسارات بنجاح.".to_string());
                         state.push_log("Settings saved successfully.");
                     }
                     Err(err) => {
@@ -208,7 +208,7 @@ fn render_activity_logs_card(ui: &mut egui::Ui, state: &mut AppState) {
 fn render_about_card(ui: &mut egui::Ui) {
     card(ui, "حول التطبيق", |ui| {
         ui.label(
-            RichText::new("ArabizerRS v2.0 — Clean-room Rust game localization desktop app")
+            RichText::new("ArabizerRS v2.1 — Clean-room Rust game localization desktop app")
                 .strong(),
         );
         ui.add_space(4.0);

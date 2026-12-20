@@ -241,7 +241,7 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
             Ok(()) => {
                 let _ = tx.send(WorkerTask::UpdateSettings(state.settings.clone()));
                 ui.data_mut(|d| d.insert_temp(save_feedback_id, now));
-                state.last_notice = Some(ar("تم حفظ إعدادات التراكب."));
+                state.last_notice = Some("تم حفظ إعدادات التراكب.".to_string());
             }
             Err(err) => {
                 state.last_error = Some(format!("Failed to save overlay config: {err}"));

@@ -247,6 +247,12 @@ fn scan_xbox() -> Vec<(String, PathBuf)> {
         let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
             continue;
         };
+        if matches!(
+            name.to_ascii_lowercase().as_str(),
+            "gamesave" | "temp" | "cache" | "microsoftstore"
+        ) {
+            continue;
+        }
         let content_dir = path.join("Content");
         let install_path = if content_dir.is_dir() {
             content_dir

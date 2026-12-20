@@ -128,11 +128,46 @@ pub fn load_arabic_fonts(ctx: &egui::Context) {
 }
 
 pub fn ar(text: &str) -> String {
-    if text.chars().any(is_arabic_char) {
-        shape_and_reverse_rtl(text)
-    } else {
-        text.to_owned()
+    if !text.chars().any(is_arabic_char) {
+        return text.to_owned();
     }
+    let shaped = shape_and_reverse_rtl(text);
+    // Keep contiguous ASCII alphanumeric/dot/dash runs (e.g. v2.1, RTL, API, #12) readable LTR.
+    let chars: Vec<char> = shaped.chars().collect();
+    let mut out = String::with_capacity(shaped.len());
+    let mut i = 0;
+    while i < chars.len() {
+        let ch = chars[i];
+        if ch.is_ascii_alphanumeric() {
+            let start = i;
+            while i < chars.len()
+                && (chars[i].is_ascii_alphanumeric() || matches!(chars[i], '.' | '_' | '-' | ':' | '/'))
+            {
+                i += 1;
+            }
+            // Trim trailing punctuation that doesn't belong to the token
+            let mut end = i;
+            while end > start && matches!(chars[end - 1], '.' | ':' | '-' | '/') {
+                end -= 1;
+            }
+            for k in (start..end).rev() {
+                out.push(chars[k]);
+            }
+            for k in end..i {
+                out.push(chars[k]);
+            }
+        } else {
+            out.push(match ch {
+                '(' => ')',
+                ')' => '(',
+                '[' => ']',
+                ']' => '[',
+                _ => ch,
+            });
+            i += 1;
+        }
+    }
+    out
 }
 
 #[inline]

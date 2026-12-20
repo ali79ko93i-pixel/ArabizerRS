@@ -3,6 +3,7 @@ pub mod generic;
 pub mod paradox;
 pub mod renpy;
 pub mod rpgmaker;
+pub mod unity;
 pub mod scanner;
 pub mod unreal;
 
@@ -86,6 +87,6 @@ pub fn get_engine(id: EngineId) -> Option<Box<dyn GameEngine>> {
         EngineId::RenPy => Some(Box::new(renpy::RenPyEngine::new())),
         EngineId::Unreal => Some(Box::new(unreal::UnrealEngine::new())),
         EngineId::Generic => Some(Box::new(generic::GenericEngine::new())),
-        EngineId::Unity => Some(Box::new(generic::GenericEngine::new())),
+        EngineId::Unity => Some(Box::new(unity::UnityEngine::new())),
     }
 }

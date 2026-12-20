@@ -9,18 +9,20 @@ use eframe::egui::{
 use crate::state::{AppSettings, AppState, WorkerTask};
 use crate::theme::{ar, ACCENT, BG_CARD, DANGER, SUCCESS, TEXT_MUTED};
 
-const PROVIDERS: &[(&str, &str, &str)] = &[
-    ("ollama", "Ollama (محلي)", "http://localhost:11434"),
+const PROVIDERS: &[(&str, &str, &str, &str)] = &[
+    ("ollama", "Ollama (محلي)", "http://localhost:11434", "qwen2.5:14b"),
     (
         "gemini",
         "Google Gemini",
         "https://generativelanguage.googleapis.com/v1beta",
+        "gemini-2.5-flash",
     ),
-    ("openai", "OpenAI / Compatible", "https://api.openai.com/v1"),
+    ("openai", "OpenAI / Compatible", "https://api.openai.com/v1", "gpt-4o-mini"),
     (
         "azure",
         "Azure OpenAI",
         "https://<resource>.openai.azure.com",
+        "gpt-4o",
     ),
 ];
 
@@ -53,14 +55,19 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
                 ui.add_space(6.0);
 
                 ui.horizontal_wrapped(|ui| {
-                    for &(id, label, default_url) in PROVIDERS {
+                    for &(id, label, default_url, default_model) in PROVIDERS {
                         let selected = state.settings.provider == id;
                         if ui.radio(selected, ar(label)).clicked() && !selected {
                             state.settings.provider = id.to_string();
                             if state.settings.base_url.trim().is_empty()
-                                || PROVIDERS.iter().any(|&(_, _, u)| u == state.settings.base_url)
+                                || PROVIDERS.iter().any(|&(_, _, u, _)| u == state.settings.base_url)
                             {
                                 state.settings.base_url = default_url.to_string();
+                            }
+                            if state.settings.model.trim().is_empty()
+                                || PROVIDERS.iter().any(|&(_, _, _, m)| m == state.settings.model)
+                            {
+                                state.settings.model = default_model.to_string();
                             }
                             state.api_key_input.clear();
                         }
@@ -73,8 +80,8 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
             let active_provider = state.settings.provider.clone();
             let url_hint = PROVIDERS
                 .iter()
-                .find(|&&(id, _, _)| id == active_provider.as_str())
-                .map(|&(_, _, u)| u)
+                .find(|&&(id, _, _, _)| id == active_provider.as_str())
+                .map(|&(_, _, u, _)| u)
                 .unwrap_or("https://api.openai.com/v1");
 
             // Model & endpoint
@@ -211,7 +218,7 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
                                         encrypted;
                                     state.api_key_input.clear();
                                     state.last_error = None;
-                                    state.last_notice = Some(ar("تم تشفير المفتاح، اضغط حفظ الإعدادات لتثبيته."));
+                                    state.last_notice = Some("تم تشفير المفتاح، اضغط حفظ الإعدادات لتثبيته.".to_string());
                                 }
                                 Err(err) => {
                                     state.last_error = Some(format!(
@@ -223,7 +230,7 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
 
                         if is_saved && ui.button(ar("مسح المفتاح")).clicked() {
                             encrypted_key_slot(&mut state.settings, &active_provider).clear();
-                            state.last_notice = Some(ar("تم مسح المفتاح من الذاكرة."));
+                            state.last_notice = Some("تم مسح المفتاح من الذاكرة.".to_string());
                         }
                     });
                 }
@@ -242,11 +249,23 @@ pub fn render(ui: &mut egui::Ui, state: &mut AppState, tx: &Sender<WorkerTask>) 
                 .min_size(Vec2::new(170.0, 34.0));
 
                 if ui.add(save_btn).clicked() {
+                    let pending_key = state.api_key_input.trim().to_string();
+                    if active_provider != "ollama" && !pending_key.is_empty() {
+                        match protect_secret(&pending_key) {
+                            Ok(encrypted) => {
+                                *encrypted_key_slot(&mut state.settings, &active_provider) = encrypted;
+                                state.api_key_input.clear();
+                            }
+                            Err(err) => {
+                                state.last_error = Some(format!("DPAPI encryption error: {err}"));
+                            }
+                        }
+                    }
                     match state.settings.save() {
                         Ok(()) => {
                             let _ = tx.send(WorkerTask::UpdateSettings(state.settings.clone()));
                             state.last_error = None;
-                            state.last_notice = Some(ar("تم حفظ إعدادات المزود بنجاح."));
+                            state.last_notice = Some("تم حفظ إعدادات المزود بنجاح.".to_string());
                         }
                         Err(err) => {
                             state.last_error = Some(format!("Failed to save settings: {err}"));
