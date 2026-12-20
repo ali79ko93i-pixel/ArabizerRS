@@ -66,7 +66,7 @@ fn render_storage_settings_card(
 
         ui.add_space(10.0);
 
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.horizontal(|ui| {
             let save_btn = Button::new(
                 RichText::new(ar("حفظ الإعدادات"))
                     .strong()
@@ -208,7 +208,7 @@ fn render_activity_logs_card(ui: &mut egui::Ui, state: &mut AppState) {
 fn render_about_card(ui: &mut egui::Ui) {
     card(ui, "حول التطبيق", |ui| {
         ui.label(
-            RichText::new("ArabizerRS v2.1 — Clean-room Rust game localization desktop app")
+            RichText::new("ArabizerRS v2.2 — Clean-room Rust game localization desktop app")
                 .strong(),
         );
         ui.add_space(4.0);

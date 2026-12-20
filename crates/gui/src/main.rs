@@ -69,7 +69,7 @@ impl eframe::App for ArabizerApp {
                             .color(ACCENT),
                     );
                     ui.label(
-                        RichText::new(ar("تعريب الألعاب v2.1"))
+                        RichText::new(ar("تعريب الألعاب v2.2"))
                             .size(12.0)
                             .color(TEXT_MUTED),
                     );
@@ -219,7 +219,7 @@ fn main() -> eframe::Result<()> {
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("ArabizerRS v2.1")
+            .with_title("ArabizerRS v2.2")
             .with_icon(icon)
             .with_inner_size([1180.0, 760.0])
             .with_min_inner_size([880.0, 580.0]),

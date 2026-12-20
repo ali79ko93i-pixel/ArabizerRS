@@ -450,6 +450,7 @@ fn handle_translate_pending(
 
     let mut translated_count = 0usize;
     let mut failed_count = 0usize;
+    let mut first_error: Option<String> = None;
     let style = if settings.style_profile.trim().is_empty() {
         &project.style_profile
     } else {
@@ -538,7 +539,11 @@ fn handle_translate_pending(
             }
             Err(e) => {
                 failed_count += 1;
-                let _ = tx.send(WorkerEvent::Log(format!("Translate #{source_id} failed: {e}")));
+                let msg = format!("Translate #{source_id} failed: {e}");
+                if first_error.is_none() {
+                    first_error = Some(msg.clone());
+                }
+                let _ = tx.send(WorkerEvent::Log(msg));
             }
         }
     }
@@ -548,6 +553,11 @@ fn handle_translate_pending(
         translated_count,
         failed_count,
     });
+    if translated_count == 0 {
+        if let Some(err_msg) = first_error {
+            let _ = tx.send(WorkerEvent::Error(err_msg));
+        }
+    }
     send_project_data(db, tx, project_id)?;
     Ok(())
 }

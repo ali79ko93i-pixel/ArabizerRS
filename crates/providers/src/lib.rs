@@ -69,12 +69,19 @@ pub async fn translate_gemini(
     req: &TranslationRequest<'_>,
 ) -> Result<String> {
     let url = format!(
-        "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     );
     let body = json!({
         "contents": [{ "parts": [{ "text": build_prompt(req) }] }]
     });
-    let resp: serde_json::Value = client.post(&url).json(&body).send().await?.json().await?;
+    let resp: serde_json::Value = client
+        .post(&url)
+        .header("x-goog-api-key", api_key.trim())
+        .json(&body)
+        .send()
+        .await?
+        .json()
+        .await?;
     resp["candidates"][0]["content"]["parts"][0]["text"]
         .as_str()
         .map(|s| s.trim().to_string())
